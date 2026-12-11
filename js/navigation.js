@@ -19,6 +19,23 @@ const Navigation = (() => {
     _onNavigate = handlers.onNavigate;
     _onParticipantComplete = handlers.onParticipantComplete;
 
+    document.getElementById('item-grid').replaceChildren(...items.map((item, i) => {
+      const button = document.createElement('button');
+      button.className = 'btn item-cell';
+      const number = document.createElement('small');
+      number.textContent = item.index;
+      const status = document.createElement('small');
+      status.className = 'item-status';
+      const word = document.createElement('b');
+      word.textContent = item.item;
+      button.append(number, status, word);
+      button.addEventListener('click', () => {
+        jumpToItem(i);
+        document.getElementById('item-word').focus();
+      });
+      return button;
+    }));
+
     document.getElementById('prev-item').addEventListener('click', prevItem);
     document.getElementById('next-item').addEventListener('click', nextItem);
     document.getElementById('prev-participant').addEventListener('click', prevParticipant);
@@ -41,6 +58,11 @@ const Navigation = (() => {
     const participant = _participants[_pIndex];
     const item = _items[_iIndex];
     if (_onNavigate) _onNavigate(_pIndex, _iIndex, participant, item);
+  }
+
+  function jumpToItem(iIndex) {
+    ScoringUI.saveCurrentScore();
+    navigate(_pIndex, iIndex);
   }
 
   function maybeHandleParticipantComplete(participant) {
@@ -156,20 +178,48 @@ const Navigation = (() => {
     updateProgress();
   }
 
+  function updateItemPanel() {
+    const participant = getCurrentParticipant();
+    const buttons = document.getElementById('item-grid').children;
+    let participantScored = 0;
+    let available = 0;
+    _items.forEach((item, i) => {
+      const hasAudio = Boolean(DataLoader.getAudioUrl(participant, item.slide));
+      const accuracy = State.getScore(participant.key, item.index)?.accuracy;
+      const isScored = hasAudio && accuracy != null;
+      if (hasAudio) available++;
+      if (isScored) participantScored++;
+      const button = buttons[i];
+      const status = !hasAudio ? '録音なし' : isScored ? `${accuracy}点` : '未採点';
+      button.querySelector('.item-status').textContent = status;
+      button.setAttribute('aria-label', `${item.index}番 ${item.item} ${status}`);
+      button.classList.toggle('missing', !hasAudio);
+      button.classList.toggle('scored', isScored);
+      if (i === _iIndex) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    const unavailable = _items.length - available;
+    const summary = `${participant.id} · 採点済み ${participantScored} / ${available}語${unavailable ? `（録音なし ${unavailable}語）` : ''}`;
+    const progress = document.getElementById('participant-progress');
+    if (progress.textContent !== summary) progress.textContent = summary;
+  }
+
   function updateProgress() {
+    updateItemPanel();
     const total = _participants.reduce((count,p) => count + _items.filter(item => DataLoader.getAudioUrl(p,item.slide)).length, 0);
     const missing = _participants.length * _items.length - total;
     const scored = State.getAssignedScoredCount(_items.length);
     const pct = total > 0 ? (scored / total) * 100 : 0;
 
     document.getElementById('progress-bar').style.width = `${pct}%`;
-    document.getElementById('progress-text').textContent = `${scored} / ${total} 項目 採点済み${missing ? `（録音なし ${missing}項目）` : ''}`;
+    document.getElementById('progress-text').textContent = `選択した参加者全体：${scored} / ${total} 項目 採点済み${missing ? `（録音なし ${missing}項目）` : ''}`;
   }
 
   return {
     init,
     setPosition,
     navigate,
+    jumpToItem,
     nextItem,
     prevItem,
     nextParticipant,

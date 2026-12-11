@@ -35,20 +35,26 @@ const ScoringUI = (() => {
     });
   }
 
-  function renderItem(participant, item, itemCount) {
+  function renderItem(participant, item, items) {
     _currentParticipant = participant;
     _currentItem = item;
 
     const wordEl = document.getElementById('item-word');
-    const taskEl = document.getElementById('task-badge');
     const detailsEl = document.getElementById('trial-details');
     const audioFileEl = document.getElementById('audio-file-label');
 
-    wordEl.textContent = item.item;
-    taskEl.textContent = ({one_word:'1語',two_word:'2語',three_word:'3語',four_word:'4語'})[item.task] || item.task;
-
-    detailsEl.innerHTML =
-      `スライド ${item.slide} · 項目 ${item.index} / ${itemCount} · 提示内の順番 ${item.itemOrderInSlide}`;
+    const trial = items.filter(word => word.slide === item.slide && word.trial === item.trial)
+      .sort((a, b) => a.itemOrderInTrial - b.itemOrderInTrial);
+    document.getElementById('answer-heading').textContent = `模範回答（${trial.length}語）`;
+    wordEl.replaceChildren(...trial.map(word => {
+      const li = document.createElement('li');
+      li.textContent = word.item;
+      if (word.index === item.index) li.setAttribute('aria-current', 'step');
+      return li;
+    }));
+    document.getElementById('score-heading').textContent = `「${item.item}」の採点`;
+    detailsEl.textContent =
+      `スライド ${item.slide} · 項目 ${item.index} / ${items.length} · 模範回答の${item.itemOrderInTrial}語目を採点中`;
 
     const audioFile = DataLoader.getAudioFileName(participant, item.slide);
     audioFileEl.textContent = audioFile

@@ -243,8 +243,7 @@ const App = (() => {
         Navigation.navigate(Number(e.target.value), 0);
       });
       document.getElementById('item-jump').addEventListener('change', e => {
-        ScoringUI.saveCurrentScore();
-        Navigation.navigate(_participants.indexOf(Navigation.getCurrentParticipant()), Number(e.target.value));
+        Navigation.jumpToItem(Number(e.target.value));
       });
 
       document.getElementById('playback-speed').addEventListener('change', e => {
@@ -286,7 +285,7 @@ const App = (() => {
   async function loadItem(_pIndex, _iIndex, participant, item) {
     const generation = ++_loadGeneration;
 
-    ScoringUI.renderItem(participant, item, _items.length);
+    ScoringUI.renderItem(participant, item, _items);
 
     const audioUrl = DataLoader.getAudioUrl(participant, item.slide);
     const audioKey = `${participant.key}:${audioUrl}`;
@@ -348,6 +347,8 @@ const App = (() => {
       }
 
       if (document.getElementById('scoring-screen').style.display === 'none') return;
+      if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.export-popup-overlay')) return;
+      if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('#item-grid button')) return;
 
       switch (e.key) {
         case ' ':
@@ -362,13 +363,18 @@ const App = (() => {
           ScoringUI.scoreByKey('1');
           break;
         case 'ArrowRight':
+        case 'ArrowLeft':
+          e.preventDefault();
+          if (e.shiftKey) {
+            if (e.key === 'ArrowRight') Navigation.nextItem();
+            else Navigation.prevItem();
+          } else if (!document.getElementById('play-btn').disabled) {
+            WaveformViewer.skip(e.key === 'ArrowRight' ? 0.0005 : -0.0005);
+          }
+          break;
         case 'Enter':
           e.preventDefault();
           Navigation.nextItem();
-          break;
-        case 'ArrowLeft':
-          e.preventDefault();
-          Navigation.prevItem();
           break;
         case 'PageDown':
           e.preventDefault();
