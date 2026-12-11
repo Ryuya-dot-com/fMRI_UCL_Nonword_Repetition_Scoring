@@ -132,21 +132,10 @@ const WaveformViewer = (() => {
     const el = document.getElementById('waveform-time');
     if (!el) return;
 
-    if (_mode === 'wavesurfer' && wavesurfer) {
-      const current = wavesurfer.getCurrentTime().toFixed(3);
-      const total = wavesurfer.getDuration().toFixed(3);
-      el.textContent = `${current}s / ${total}s`;
-      return;
-    }
-
-    if (_mode === 'audio' && audioEl) {
-      const current = Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0;
-      const total = Number.isFinite(audioEl.duration) ? audioEl.duration : 0;
-      el.textContent = `${current.toFixed(3)}s / ${total.toFixed(3)}s`;
-      return;
-    }
-
-    el.textContent = '0.000s / 0.000s';
+    const current = _mode === 'wavesurfer' ? wavesurfer?.getCurrentTime() : audioEl?.currentTime;
+    const total = _mode === 'wavesurfer' ? wavesurfer?.getDuration() : audioEl?.duration;
+    const format = seconds => (Number.isFinite(seconds) ? seconds : 0).toFixed(4);
+    el.textContent = `${format(current)}s / ${format(total)}s`;
   }
 
   function computeFitPxPerSec(durationSec) {

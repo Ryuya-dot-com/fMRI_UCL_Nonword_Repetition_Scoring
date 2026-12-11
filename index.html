@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>fMRI UCL — Nonword Repetition Scorer</title>
-  <link rel="stylesheet" href="css/style.css?v=20261012c">
+  <link rel="stylesheet" href="css/style.css?v=20261211">
 </head>
 <body>
   <div id="setup-screen" class="screen">
@@ -78,15 +78,14 @@
     <div class="jump-controls">
       <label for="participant-jump">参加者 <select id="participant-jump"></select></label>
       <label for="item-jump">項目へ移動 <select id="item-jump"></select></label>
-      <span class="shortcut-help"><kbd>Space</kbd> 再生・停止　<kbd>0</kbd> <kbd>1</kbd> 採点　<kbd>←</kbd> <kbd>→</kbd> 項目移動</span>
+      <span class="shortcut-help"><kbd>Space</kbd> 再生・停止　<kbd>0</kbd> <kbd>1</kbd> 採点　<kbd>←</kbd> <kbd>→</kbd> 音声を0.5ミリ秒戻す・進める　<kbd>Shift</kbd>＋<kbd>←</kbd> <kbd>→</kbd> 前の語・次の語</span>
     </div>
 
-    <main class="scoring-main">
+    <main class="scoring-layout">
+    <div class="scoring-main">
       <div class="trial-info">
-        <div class="trial-info-row">
-          <div id="item-word" class="trial-word"></div>
-          <div id="task-badge" class="task-badge"></div>
-        </div>
+        <h3 id="answer-heading">模範回答</h3>
+        <ol id="item-word" class="trial-words" aria-labelledby="answer-heading" tabindex="-1"></ol>
         <div id="trial-details" class="trial-details"></div>
       </div>
 
@@ -117,13 +116,13 @@
         <div id="waveform-timeline" class="waveform-timeline"></div>
         <div id="waveform-minimap" class="waveform-minimap"></div>
         <div class="waveform-info">
-          <span id="waveform-time">0.000s / 0.000s</span>
+          <span id="waveform-time">0.0000s / 0.0000s</span>
           <span id="audio-file-label">Audio: --</span>
         </div>
       </div>
 
       <div class="accuracy-section">
-        <h3>この非単語の採点</h3>
+        <h3 id="score-heading">この非単語の採点</h3>
         <div class="score-buttons">
           <button class="btn btn-score" data-score="0" title="0キーで採点">0 <span>不一致</span></button>
           <button class="btn btn-score" data-score="1" title="1キーで採点">1 <span>完全一致</span></button>
@@ -144,6 +143,12 @@
         <span id="progress-text">0 / 0 項目 採点済み</span>
         <button id="jump-unscored" class="btn btn-sm">次の未採点項目へ</button>
       </div>
+    </div>
+    <nav class="item-panel" aria-labelledby="panel-heading">
+      <h3 id="panel-heading">採点する語の一覧</h3>
+      <p id="participant-progress" aria-live="polite"></p>
+      <div id="item-grid"></div>
+    </nav>
     </main>
 
     <footer class="scoring-footer">
@@ -160,10 +165,10 @@
 
   <script src="js/data-loader.js?v=20261012b"></script>
   <script src="js/state.js?v=20261012b"></script>
-  <script src="js/waveform.js?v=20261012d"></script>
-  <script src="js/scoring-ui.js?v=20261012b"></script>
-  <script src="js/navigation.js?v=20261012b"></script>
+  <script src="js/waveform.js?v=20261211"></script>
+  <script src="js/scoring-ui.js?v=20261211"></script>
+  <script src="js/navigation.js?v=20261211"></script>
   <script src="js/export.js?v=20261012b"></script>
-  <script src="js/app.js?v=20261013a"></script>
+  <script src="js/app.js?v=20261211"></script>
 </body>
 </html>

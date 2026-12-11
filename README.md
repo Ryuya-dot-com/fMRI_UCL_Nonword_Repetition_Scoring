@@ -9,8 +9,10 @@ The original 53-item template and binary scoring rules are unchanged.
 
 1. Open the scoring site and enter your Rater ID.
 2. Select the participants to score and click 採点を始める.
-3. Play the recording and score each nonword: completely correct = 1, otherwise = 0.
-4. Use この参加者のExcelを保存 or 選択した参加者のCSVを保存 to download results.
+3. Read the model answer in presentation order (1–4 words). Play the recording and score the highlighted word with `1` for an exact match or `0` otherwise.
+4. Press `Shift` + `←` or `→` to move to the previous or next word. Press `←` or `→` alone to move the audio cursor backward or forward by 0.5 milliseconds (0.0005 seconds).
+5. The 採点する語の一覧 panel shows all 53 words for the current participant. Select a word to jump to it. Each word shows its score, 未採点 (unscored), or 録音なし (no recording).
+6. Use この参加者のExcelを保存 or 選択した参加者のCSVを保存 to download results.
 
 Scores and notes are saved in the current browser. Enter the same Rater ID and
 use 続きから再開 to continue in that browser.
@@ -36,4 +38,6 @@ File preparation does not constitute a listening review or an assessment of
 recording quality or response correctness.
 
 To run locally, serve this directory with `python3 -m http.server 8080` and open
-`http://localhost:8080/`. Third-party libraries and their licenses are in `vendor/`.
+`http://localhost:8080/`. When using the native audio fallback, serve the files
+with HTTP byte-range support so the browser can seek within a recording.
+Third-party libraries and their licenses are in `vendor/`.
